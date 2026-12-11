@@ -40,7 +40,7 @@ function draftScore(run, cardId) {
   const attacks = run.deck.filter((c) => CARDS[c.id].type === "attack").length;
   const attackNeed = card.type === "attack" && attacks / run.deck.length < 0.45 ? 0.7 : 0;
   const powerBonus = card.type === "power" ? 0.9 : 0;
-  return cardValue(cardId, false) + rarityBonus + suitCount * 0.12 + attackNeed + powerBonus - card.cost * 0.25;
+  return cardValue(cardId, false) + rarityBonus + suitCount * 0.22 + attackNeed + powerBonus - card.cost * 0.25;
 }
 
 function bestTargetIndex(combat, cardId) {
@@ -83,6 +83,9 @@ export function botCombatTurn(combat) {
       const fx = cardFx(card.id, card.up);
       let score = cardValue(card.id, card.up);
       if (def.suit === combat.chainSuit) score += 1.3 + bonusNow * 0.12;
+      // Extra-mile sequencing: an off-suit play forfeits the live chain;
+      // only break it for lethal block cover or a kill.
+      if (combat.chainSuit && def.suit !== combat.chainSuit && !(fx.block && blockNeeded > combat.run.hp * 0.25)) score -= 0.9;
       if (def.cost === 0 && (fx.draw || fx.energy)) score += 3;
       if (def.type === "power") score += 2.2;
       if (fx.block && blockNeeded > 0) score += 2.5 + Math.min(fx.block, blockNeeded) * 0.12;
@@ -113,7 +116,8 @@ export function botChooseNode(run) {
   const byType = (t) => options.find((n) => n.type === t);
   if (hpFrac < 0.46 && byType("rest")) return byType("rest");
   if (run.gold >= 95 && byType("shop")) return byType("shop");
-  if (hpFrac > 0.52 && byType("elite")) return byType("elite");
+  const eliteBar = run.floor > 10 ? 0.68 : 0.52;
+  if (hpFrac > eliteBar && byType("elite")) return byType("elite");
   if (byType("battle")) return byType("battle");
   if (byType("event")) return byType("event");
   return options[0];

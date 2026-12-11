@@ -30,7 +30,7 @@ export const ENEMIES = {
 
 export const DIFFICULTIES = {
   spark: { name: "Spark", hpMult: 0.85, dmgMult: 0.85, scoreMult: 1, blurb: "A gentler descent. Learn the mine." },
-  flame: { name: "Flame", hpMult: 1, dmgMult: 1, scoreMult: 2, blurb: "The intended run. Fair, and it bites." },
+  flame: { name: "Flame", hpMult: 0.94, dmgMult: 0.95, scoreMult: 2, blurb: "The intended run. Fair, and it bites." },
   inferno: { name: "Inferno", hpMult: 1.14, dmgMult: 1.12, scoreMult: 3, blurb: "Haunts hit harder and endure longer. Double glory." },
 };
 
